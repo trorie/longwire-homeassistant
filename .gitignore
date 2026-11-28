@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+
+# Throwaway Home Assistant config dirs, fake servers, scratch output
+.tmp/
+
+# Per-machine agent and workspace-guard hook files (installed locally, not part of the product)
+.claude/
+.codex/
+.cursor/
+.grok/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Per-machine workspace guard hooks
+.github/hooks/

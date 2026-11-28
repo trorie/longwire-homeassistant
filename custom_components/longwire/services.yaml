@@ -1,0 +1,57 @@
+record:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: longwire
+    channel_id:
+      required: false
+      example: "ch_7"
+      selector:
+        text:
+    minutes:
+      required: false
+      example: 30
+      selector:
+        number:
+          min: 1
+          max: 480
+          unit_of_measurement: min
+          mode: box
+    program_id:
+      required: false
+      example: "pr_9021"
+      selector:
+        text:
+    dry_run:
+      required: false
+      default: false
+      selector:
+        boolean:
+
+stop_recording:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: longwire
+    recording_id:
+      required: true
+      example: "rec_123"
+      selector:
+        text:
+
+keep_recording:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: longwire
+    recording_id:
+      required: true
+      example: "rec_123"
+      selector:
+        text:

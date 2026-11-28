@@ -1,0 +1,194 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Longwire",
+        "description": "Enter the address of your Longwire server and a token. Create the token in Longwire under Settings, then Connected apps.",
+        "data": {
+          "host": "[%key:common::config_flow::data::host%]",
+          "port": "[%key:common::config_flow::data::port%]",
+          "token": "Token"
+        },
+        "data_description": {
+          "host": "The name or IP address of the computer that runs Longwire.",
+          "port": "The Longwire port. It is 8420 by default.",
+          "token": "A token that starts with lw_. Give it the read scope, and the record scope if you want to start or stop recordings from Home Assistant."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Connect to Longwire",
+        "description": "Home Assistant found Longwire at {host}:{port}. Enter a token to connect. Create the token in Longwire under Settings, then Connected apps.",
+        "data": {
+          "token": "[%key:component::longwire::config::step::user::data::token%]"
+        },
+        "data_description": {
+          "token": "[%key:component::longwire::config::step::user::data_description::token%]"
+        }
+      },
+      "record_scope_warning": {
+        "title": "This token cannot record",
+        "description": "Longwire accepted the token, but it only has the read scope. The sensors will work. The record, stop recording and keep recording actions will not until the token also has the record scope. To fix that later, create a new token in Longwire under Settings, then Connected apps, and add Longwire here again with it. Select Submit to add Longwire as it is."
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Longwire again",
+        "description": "The token for Longwire at {host}:{port} no longer works. Create a new token in Longwire under Settings, then Connected apps, and enter it here.",
+        "data": {
+          "token": "[%key:component::longwire::config::step::user::data::token%]"
+        },
+        "data_description": {
+          "token": "[%key:component::longwire::config::step::user::data_description::token%]"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach Longwire at that address. Check the host and port, and that Longwire is running.",
+      "invalid_auth": "Longwire did not accept that token. Check that you copied all of it.",
+      "insufficient_scope": "That token does not have the read scope. Create a token with read access.",
+      "unknown": "[%key:common::config_flow::error::unknown%]"
+    },
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
+      "wrong_server": "That token belongs to a different Longwire server than the one this entry was set up for.",
+      "no_host": "The discovery reply from Longwire did not include an address.",
+      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Longwire options",
+        "data": {
+          "poll_interval": "Refresh interval (seconds)",
+          "panel": "Sidebar panel",
+          "panel_admin_only": "Only show the panel to administrators"
+        },
+        "data_description": {
+          "poll_interval": "How often Home Assistant asks Longwire for a fresh summary. Live events from Longwire are meant to refresh it right away, so this is a safety net. Not yet confirmed against a live Longwire.",
+          "panel": "The name of the Longwire entry in the Home Assistant sidebar, which links to Longwire's own web interface (on a stock Longwire it shows a page with a new-tab button, not Longwire inside Home Assistant). Choose Off to remove it from the sidebar.",
+          "panel_admin_only": "Hides the sidebar entry from people who are not administrators."
+        }
+      }
+    }
+  },
+  "selector": {
+    "panel": {
+      "options": {
+        "communications": "Communications",
+        "telecom": "Telecom",
+        "longwire": "Longwire",
+        "off": "Off (no sidebar panel)"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "recording": {
+        "name": "Recording"
+      }
+    },
+    "sensor": {
+      "recordings_in_progress": {
+        "name": "Recordings in progress"
+      },
+      "next_recording": {
+        "name": "Next recording"
+      },
+      "disk_free": {
+        "name": "Disk free"
+      },
+      "hours_left": {
+        "name": "Recording time left"
+      },
+      "tuners_in_use": {
+        "name": "Tuners in use"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  },
+  "services": {
+    "record": {
+      "name": "Record",
+      "description": "Starts a recording of a channel for a number of minutes, or of a program. Use a dry run to check for conflicts first.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Longwire server",
+          "description": "Which Longwire server to use. You can leave this empty when only one is set up."
+        },
+        "channel_id": {
+          "name": "Channel ID",
+          "description": "The Longwire ID of the channel to record. Use it together with minutes."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "How many minutes to record the channel."
+        },
+        "program_id": {
+          "name": "Program ID",
+          "description": "The Longwire ID of a program to record. Use it instead of channel and minutes."
+        },
+        "dry_run": {
+          "name": "Dry run",
+          "description": "Only check what would happen and report conflicts, without recording."
+        }
+      }
+    },
+    "stop_recording": {
+      "name": "Stop recording",
+      "description": "Stops a recording that is in progress.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Longwire server",
+          "description": "[%key:component::longwire::services::record::fields::config_entry_id::description%]"
+        },
+        "recording_id": {
+          "name": "Recording ID",
+          "description": "The Longwire ID of the recording."
+        }
+      }
+    },
+    "keep_recording": {
+      "name": "Keep recording",
+      "description": "Marks a recording to keep so Longwire's roll-off never deletes it.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Longwire server",
+          "description": "[%key:component::longwire::services::record::fields::config_entry_id::description%]"
+        },
+        "recording_id": {
+          "name": "Recording ID",
+          "description": "The Longwire ID of the recording."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "missing_record_scope": {
+      "message": "The Longwire token does not have the record scope. Create a token with the record scope in Longwire under Settings, then Connected apps."
+    },
+    "invalid_auth": {
+      "message": "Longwire did not accept the token. Enter a new token in the Longwire integration."
+    },
+    "cannot_connect": {
+      "message": "Could not reach Longwire. Check that it is running."
+    },
+    "request_failed": {
+      "message": "Longwire could not do that: {error}"
+    },
+    "record_target_required": {
+      "message": "Give either a program ID, or a channel ID together with minutes."
+    },
+    "entry_not_found": {
+      "message": "That Longwire server is not set up in Home Assistant."
+    },
+    "entry_not_loaded": {
+      "message": "That Longwire server is not connected right now."
+    },
+    "entry_required": {
+      "message": "More than one Longwire server is set up. Choose which one to use."
+    }
+  }
+}
